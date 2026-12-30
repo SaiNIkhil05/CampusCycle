@@ -271,14 +271,19 @@ export default function DashboardPage() {
 
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
-                  { label: 'Active Listings', value: activeListings },
-                  { label: 'Pending Requests', value: pendingIncoming },
-                  { label: 'Completed Exchanges', value: completedCount },
-                  { label: 'Wishlist Items', value: wishlistIds.size },
+                  { label: 'Active Listings', value: activeListings, icon: Package, tint: 'bg-[#E8F6F0] text-[#145C45]' },
+                  { label: 'Pending Requests', value: pendingIncoming, icon: Inbox, tint: 'bg-amber-50 text-amber-700' },
+                  { label: 'Completed Exchanges', value: completedCount, icon: RefreshCw, tint: 'bg-sky-50 text-sky-700' },
+                  { label: 'Wishlist Items', value: wishlistIds.size, icon: Heart, tint: 'bg-rose-50 text-rose-600' },
                 ].map((stat) => (
-                  <div key={stat.label} className="cc-card rounded-2xl p-5">
-                    <p className="text-xs font-semibold text-[#78847D]">{stat.label}</p>
-                    <p className="font-display font-extrabold text-3xl text-[#145C45] mt-2">{stat.value}</p>
+                  <div key={stat.label} className="cc-card cc-card-hover rounded-2xl p-5 flex items-start justify-between gap-2">
+                    <div>
+                      <p className="text-xs font-semibold text-[#78847D]">{stat.label}</p>
+                      <p className="font-display font-extrabold text-3xl text-[#145C45] mt-2 tabular-nums">{stat.value}</p>
+                    </div>
+                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${stat.tint}`}>
+                      <stat.icon className="w-4 h-4" />
+                    </div>
                   </div>
                 ))}
               </div>
@@ -456,38 +461,51 @@ export default function DashboardPage() {
                     const partner = isProvider ? ex.receiver : ex.provider;
                     const myConfirmed = isProvider ? ex.providerConfirmed : ex.receiverConfirmed;
                     return (
-                      <div key={ex._id} className="rounded-2xl border border-[#E6ECE7] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div className="space-y-1">
-                          <p className="font-display font-bold text-sm text-[#17221D]">{ex.listing?.title}</p>
-                          <p className="text-xs text-[#78847D]">
-                            With <strong className="text-[#17221D]">{partner?.fullName}</strong> • {ex.meetupLocation} • {ex.agreedPrice ? `$${ex.agreedPrice}` : 'Free'}
-                          </p>
-                          <span className={`inline-block text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full ${
-                            ex.status === 'completed' ? 'bg-[#C8EF87]/55 text-[#145C45]' : 'bg-amber-50 text-amber-800'
-                          }`}>
-                            {ex.status}
-                          </span>
+                      <div key={ex._id} className="rounded-2xl bg-white border border-[#E6ECE7] p-5 space-y-4">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                          <div className="space-y-1">
+                            <p className="font-display font-bold text-sm text-[#17221D]">{ex.listing?.title}</p>
+                            <p className="text-xs text-[#78847D]">
+                              With <strong className="text-[#17221D]">{partner?.fullName}</strong> • {ex.meetupLocation} • {ex.agreedPrice ? `$${ex.agreedPrice}` : 'Free'}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            {ex.status === 'scheduled' && !myConfirmed && (
+                              <button
+                                onClick={() => confirmExchange(ex._id)}
+                                className="cc-btn-primary text-xs px-4 py-2"
+                              >
+                                Confirm Handover
+                              </button>
+                            )}
+                            {ex.status === 'completed' && !ex.hasReviewed && (
+                              <button
+                                onClick={() => setReviewModal(ex)}
+                                className="rounded-full bg-[#C8EF87] hover:bg-[#b8e273] text-[#145C45] text-xs font-bold px-4 py-2 transition-colors"
+                              >
+                                Leave Review
+                              </button>
+                            )}
+                            {ex.hasReviewed && (
+                              <span className="text-xs font-semibold text-[#20A477]">Reviewed ✓</span>
+                            )}
+                          </div>
                         </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          {ex.status === 'scheduled' && !myConfirmed && (
-                            <button
-                              onClick={() => confirmExchange(ex._id)}
-                              className="rounded-full bg-[#145C45] text-white text-xs font-semibold px-4 py-2"
-                            >
-                              Confirm Handover
-                            </button>
-                          )}
-                          {ex.status === 'completed' && !ex.hasReviewed && (
-                            <button
-                              onClick={() => setReviewModal(ex)}
-                              className="rounded-full bg-[#C8EF87] text-[#145C45] text-xs font-bold px-4 py-2"
-                            >
-                              Leave Review
-                            </button>
-                          )}
-                          {ex.hasReviewed && (
-                            <span className="text-xs font-semibold text-[#20A477]">Reviewed ✓</span>
-                          )}
+
+                        {/* Visual dual-party handover timeline */}
+                        <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[#F1F5F2] text-[11px] font-semibold">
+                          <div className="flex items-center gap-1.5 text-[#145C45]">
+                            <span className="w-2 h-2 rounded-full bg-[#20A477]" />
+                            Agreed
+                          </div>
+                          <div className={`flex items-center gap-1.5 ${ex.providerConfirmed && ex.receiverConfirmed ? 'text-[#145C45]' : 'text-[#78847D]'}`}>
+                            <span className={`w-2 h-2 rounded-full ${ex.providerConfirmed && ex.receiverConfirmed ? 'bg-[#20A477]' : 'bg-amber-400'}`} />
+                            {ex.providerConfirmed && ex.receiverConfirmed ? 'Both Confirmed' : 'Awaiting Handover'}
+                          </div>
+                          <div className={`flex items-center justify-end gap-1.5 ${ex.status === 'completed' ? 'text-[#145C45]' : 'text-[#9BA8A1]'}`}>
+                            <span className={`w-2 h-2 rounded-full ${ex.status === 'completed' ? 'bg-[#20A477]' : 'bg-[#DCE5DE]'}`} />
+                            {ex.status === 'completed' ? 'Completed' : 'Pending'}
+                          </div>
                         </div>
                       </div>
                     );

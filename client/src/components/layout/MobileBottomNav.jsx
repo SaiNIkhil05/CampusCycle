@@ -19,10 +19,10 @@ export default function MobileBottomNav() {
   return (
     <nav
       aria-label="Mobile navigation"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E6ECE7] px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_-10px_rgba(20,92,69,0.1)]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/75 backdrop-blur-xl backdrop-saturate-150 border-t border-white/80 px-2 pb-[env(safe-area-inset-bottom)] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_-8px_28px_-12px_rgba(20,92,69,0.16)]"
     >
       <div className="flex items-center justify-around h-16">
-        <NavLink to="/marketplace" className={itemClass}>
+        <NavLink to="/explore" className={itemClass}>
           <Compass className="w-5 h-5" />
           <span>Explore</span>
         </NavLink>

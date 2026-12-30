@@ -35,10 +35,19 @@ export default function ListingCard({ listing, view = 'grid' }) {
 
   if (view === 'list') {
     return (
-      <Link
-        to={`/marketplace/${listing._id}`}
-        className="group cc-card cc-card-hover flex flex-col sm:flex-row rounded-2xl overflow-hidden"
+      <motion.div
+        whileHover={{ y: -3 }}
+        whileTap={{ scale: 0.99 }}
+        transition={{ type: 'spring', stiffness: 360, damping: 26 }}
       >
+        <Link
+          to={`/marketplace/${listing._id}`}
+          className="group relative cc-card cc-card-hover flex flex-col sm:flex-row rounded-2xl overflow-hidden"
+        >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-10 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/22 to-transparent skew-x-[-18deg]"
+          />
         <div className="relative sm:w-56 h-44 sm:h-auto shrink-0 bg-[#EEF3EF] overflow-hidden">
           {imageUrl ? (
             <img
@@ -90,20 +99,32 @@ export default function ListingCard({ listing, view = 'grid' }) {
               </div>
             </div>
             <div className="text-right">
-              <p className="font-display font-extrabold text-lg text-[#145C45]">{formatPrice(listing)}</p>
+              <p className="font-display font-extrabold text-lg text-[#145C45] tabular-nums">{formatPrice(listing)}</p>
               <p className="text-[11px] text-[#78847D]">{timeAgo(listing.createdAt)}</p>
             </div>
           </div>
         </div>
       </Link>
+      </motion.div>
     );
   }
 
   return (
-    <Link
-      to={`/marketplace/${listing._id}`}
-      className="group cc-card cc-card-hover flex flex-col rounded-2xl overflow-hidden h-full"
+    <motion.div
+      whileHover={{ y: -5 }}
+      whileTap={{ scale: 0.985 }}
+      transition={{ type: 'spring', stiffness: 360, damping: 24 }}
+      className="h-full"
     >
+      <Link
+        to={`/marketplace/${listing._id}`}
+        className="group relative cc-card cc-card-hover flex flex-col rounded-2xl overflow-hidden h-full"
+      >
+        {/* Subtle glossy sheen sweep on hover */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/25 to-transparent skew-x-[-18deg]"
+        />
       {/* Image */}
       <div className="relative aspect-[4/3] bg-[#EEF3EF] overflow-hidden">
         {imageUrl ? (
@@ -168,7 +189,7 @@ export default function ListingCard({ listing, view = 'grid' }) {
         </h3>
 
         <div className="flex items-center justify-between mt-auto pt-1">
-          <p className="font-display font-extrabold text-lg text-[#145C45]">
+          <p className="font-display font-extrabold text-lg text-[#145C45] tabular-nums">
             {formatPrice(listing)}
           </p>
           <span className="text-[11px] text-[#78847D]">{timeAgo(listing.createdAt)}</span>
@@ -188,6 +209,7 @@ export default function ListingCard({ listing, view = 'grid' }) {
           </div>
         </div>
       </div>
-    </Link>
+      </Link>
+    </motion.div>
   );
 }

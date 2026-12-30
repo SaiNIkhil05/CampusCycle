@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
+  ArrowUpRight,
   BadgeCheck,
   Bike,
   BookOpen,
@@ -20,21 +21,21 @@ import {
   Sparkles,
   Star,
   TrendingUp,
+  Users,
+  Wallet,
 } from 'lucide-react';
 import api from '../lib/api';
 import ListingCard from '../components/marketplace/ListingCard';
 import ListingSkeleton from '../components/marketplace/ListingSkeleton';
 import AnimatedCounter from '../components/ui/AnimatedCounter';
 
-const CATEGORY_CARDS = [
-  { name: 'Books & Notes', icon: BookOpen, desc: 'Textbooks & study packs', tint: 'bg-[#145C45]/8 text-[#145C45]' },
-  { name: 'Electronics', icon: Laptop, desc: 'Calculators, audio & tech', tint: 'bg-sky-50 text-sky-700' },
-  { name: 'Stationery', icon: PenTool, desc: 'Drafting kits & supplies', tint: 'bg-amber-50 text-amber-700' },
-  { name: 'Lab Equipment', icon: FlaskConical, desc: 'Coats, goggles & Arduino', tint: 'bg-violet-50 text-violet-700' },
-  { name: 'Bicycles & Transport', icon: Bike, desc: 'Cruisers, helmets & locks', tint: 'bg-[#20A477]/12 text-[#0F6E4E]' },
-  { name: 'Hostel Essentials', icon: Home, desc: 'Lamps, kettles & decor', tint: 'bg-orange-50 text-orange-700' },
-  { name: 'Clothing & Accessories', icon: Shirt, desc: 'Backpacks & jackets', tint: 'bg-rose-50 text-rose-700' },
-  { name: 'Sports & Fitness', icon: Dumbbell, desc: 'Rackets, mats & gear', tint: 'bg-[#C8EF87]/40 text-[#145C45]' },
+const COMPACT_CATEGORIES = [
+  { name: 'Electronics', icon: Laptop, desc: 'Calculators, audio & study tech', tint: 'bg-sky-50 text-sky-700 border-sky-100' },
+  { name: 'Stationery', icon: PenTool, desc: 'Drafting kits & studio tools', tint: 'bg-amber-50 text-amber-700 border-amber-100' },
+  { name: 'Lab Equipment', icon: FlaskConical, desc: 'Lab coats, goggles & Arduino', tint: 'bg-violet-50 text-violet-700 border-violet-100' },
+  { name: 'Hostel Essentials', icon: Home, desc: 'Desk lamps, kettles & decor', tint: 'bg-orange-50 text-orange-700 border-orange-100' },
+  { name: 'Clothing & Accessories', icon: Shirt, desc: 'Backpacks, jackets & hoodies', tint: 'bg-rose-50 text-rose-700 border-rose-100' },
+  { name: 'Sports & Fitness', icon: Dumbbell, desc: 'Rackets, mats & gym gear', tint: 'bg-[#E8F6F0] text-[#145C45] border-[#CBE9DA]' },
 ];
 
 const DEMO_TESTIMONIALS = [
@@ -42,31 +43,33 @@ const DEMO_TESTIMONIALS = [
     name: 'Priya Sharma',
     dept: 'Computer Science • 3rd Year',
     avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=faces',
-    quote: 'I rented my Organic Chemistry notes and picked up a like-new desk lamp for free within two days of moving into Hostel B.',
-    tag: 'Saved $110 this term',
+    quote: 'I rented Organic Chemistry notes and picked up a like-new desk lamp for free within two days of moving into Hostel B.',
+    tag: 'Demo story',
   },
   {
     name: 'Daniel Okafor',
     dept: 'Mechanical Eng. • 2nd Year',
     avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop&crop=faces',
-    quote: 'Knowing everyone is verified through a campus email makes meeting near the library way safer than random classified apps.',
-    tag: '5 completed exchanges',
+    quote: 'Knowing everyone is verified through a campus email makes meeting near the library far safer than random classified apps.',
+    tag: 'Demo story',
   },
   {
     name: 'Elena Rostova',
     dept: 'Architecture • 4th Year',
     avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=200&h=200&fit=crop&crop=faces',
-    quote: 'Passed my drafting kit and studio books to a freshman before graduation instead of letting them collect dust in storage.',
-    tag: 'Zero waste graduate',
+    quote: 'Passed my drafting kit and studio books to a freshman before graduation instead of letting them gather dust in storage.',
+    tag: 'Demo story',
   },
 ];
+
+const EXCHANGE_PILLS = ['Buy', 'Sell', 'Rent', 'Borrow', 'Lend', 'Donate'];
 
 const fadeUp = {
   hidden: { opacity: 0, y: 20 },
   show: (i = 0) => ({
     opacity: 1,
     y: 0,
-    transition: { duration: 0.5, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] },
+    transition: { duration: 0.52, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] },
   }),
 };
 
@@ -91,29 +94,29 @@ export default function LandingPage() {
   return (
     <div className="overflow-hidden">
       {/* HERO */}
-      <section className="relative cc-grid-bg pt-12 pb-20 lg:pt-20 lg:pb-28">
+      <section className="relative cc-grid-bg pt-10 pb-20 lg:pt-16 lg:pb-24">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 right-0 w-[520px] h-[520px] rounded-full bg-[#C8EF87]/25 blur-[110px]"
+          className="pointer-events-none absolute -top-28 right-[4%] w-[540px] h-[540px] rounded-full bg-[#C8EF87]/28 blur-[120px]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-40 -left-24 w-[420px] h-[420px] rounded-full bg-[#20A477]/12 blur-[100px]"
+          className="pointer-events-none absolute top-36 -left-24 w-[420px] h-[420px] rounded-full bg-[#20A477]/14 blur-[110px]"
         />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-            {/* Left Copy */}
-            <div className="lg:col-span-6 space-y-7">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+            {/* Editorial Copy */}
+            <div className="lg:col-span-6 space-y-6">
               <motion.div
-                initial={{ opacity: 0, y: 12 }}
+                initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4 }}
-                className="inline-flex items-center gap-2 rounded-full bg-white border border-[#E6ECE7] px-3.5 py-1.5 shadow-sm"
+                className="inline-flex items-center gap-2 rounded-full bg-white/85 backdrop-blur-md border border-[#DCE5DE] px-3.5 py-1.5 shadow-xs"
               >
                 <span className="w-2 h-2 rounded-full bg-[#20A477]" />
                 <span className="text-xs font-semibold text-[#145C45]">
-                  Student-Only Circular Marketplace
+                  Your Campus. Your Community. Your Cycle.
                 </span>
               </motion.div>
 
@@ -121,48 +124,60 @@ export default function LandingPage() {
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.06 }}
-                className="font-display font-extrabold text-4xl sm:text-5xl lg:text-[54px] text-[#17221D] leading-[1.08] tracking-[-0.035em]"
+                className="font-display font-extrabold text-[40px] sm:text-5xl lg:text-[60px] text-[#17221D] leading-[1.04] tracking-[-0.038em]"
               >
-                Everything You Need for Campus.{' '}
-                <span className="text-[#145C45]">Already Within Your Campus.</span>
+                Your Campus Has{' '}
+                <span className="text-[#145C45]">More to Offer.</span>
               </motion.h1>
 
               <motion.p
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.14 }}
-                className="text-base sm:text-lg text-[#5A6760] leading-relaxed max-w-xl"
+                className="text-base sm:text-lg text-[#4B5A53] leading-relaxed max-w-lg"
               >
-                Buy, sell, rent, borrow or share college essentials with students around you.
-                Save money, reduce waste and make campus life better together.
+                Discover what your campus community has to share. Find essentials,
+                exchange resources and give unused items a new purpose.
               </motion.p>
 
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.22 }}
-                className="flex flex-wrap items-center gap-3.5 pt-1"
+                className="flex flex-wrap items-center gap-3 pt-1"
               >
-                <Link
-                  to="/marketplace"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#145C45] hover:bg-[#0F4735] text-white font-semibold text-sm sm:text-base px-7 py-3.5 shadow-[0_14px_28px_-10px_rgba(20,92,69,0.55)] hover:-translate-y-0.5 transition-all"
-                >
+                <Link to="/marketplace" className="cc-btn-primary text-sm sm:text-[15px] px-7 py-3.5">
                   Explore Marketplace
                   <ArrowRight className="w-4 h-4" />
                 </Link>
-                <Link
-                  to="/create-listing"
-                  className="inline-flex items-center gap-2 rounded-full bg-white hover:bg-[#F1F5F2] text-[#17221D] font-semibold text-sm sm:text-base px-7 py-3.5 border border-[#DCE5DE] shadow-sm transition-all"
-                >
+                <Link to="/create-listing" className="cc-btn-secondary text-sm sm:text-[15px] px-7 py-3.5">
                   Start Sharing
                 </Link>
+              </motion.div>
+
+              {/* Exchange mode strip */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.55, delay: 0.3 }}
+                className="flex flex-wrap items-center gap-1.5 pt-2"
+              >
+                {EXCHANGE_PILLS.map((mode) => (
+                  <Link
+                    key={mode}
+                    to={`/marketplace?exchangeType=${mode.toLowerCase()}`}
+                    className="px-3 py-1 rounded-full text-[11px] font-semibold bg-white/75 border border-[#E6ECE7] text-[#4B5A53] hover:border-[#145C45] hover:text-[#145C45] transition-colors"
+                  >
+                    {mode}
+                  </Link>
+                ))}
               </motion.div>
 
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 0.6, delay: 0.34 }}
-                className="flex items-center gap-4 pt-3"
+                transition={{ duration: 0.6, delay: 0.36 }}
+                className="flex items-center gap-3.5 pt-1"
               >
                 <div className="flex -space-x-2.5">
                   {[
@@ -179,57 +194,66 @@ export default function LandingPage() {
                     />
                   ))}
                 </div>
-                <div className="text-xs text-[#5A6760] leading-snug">
-                  <span className="font-semibold text-[#17221D] flex items-center gap-1">
-                    Verified student community
+                <p className="text-xs text-[#54635C] leading-snug">
+                  <span className="font-semibold text-[#17221D] inline-flex items-center gap-1">
+                    Verified student network
                     <BadgeCheck className="w-3.5 h-3.5 text-[#20A477]" />
                   </span>
-                  Buy • Sell • Rent • Borrow • Lend • Donate
-                </div>
+                  <br />
+                  Safe, walkable campus handovers
+                </p>
               </motion.div>
             </div>
 
-            {/* Right Visual Composition */}
+            {/* Asymmetric Visual Showcase Stage */}
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.68, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
               className="lg:col-span-6 relative"
             >
               <div className="relative mx-auto max-w-[540px]">
-                {/* Main focal preview card */}
-                <div className="bg-white rounded-[28px] border border-[#E6ECE7] shadow-[0_28px_64px_-20px_rgba(20,92,69,0.2)] overflow-hidden">
+                {/* Primary showcase card */}
+                <div className="cc-card rounded-[28px] overflow-hidden shadow-[0_32px_70px_-22px_rgba(20,92,69,0.24)]">
                   <div className="relative aspect-[16/10] overflow-hidden bg-[#EEF3EF]">
                     <img
                       src="https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=1000&h=640&fit=crop"
                       alt="Trek hybrid campus bicycle"
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-sm px-3 py-1 text-xs font-semibold text-[#145C45] shadow-sm">
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0F2A20]/45 via-transparent to-transparent" />
+                    <div className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-white/92 backdrop-blur-md px-3 py-1 text-xs font-semibold text-[#145C45] shadow-sm">
                       <Sparkles className="w-3.5 h-3.5 text-[#20A477]" />
                       Featured on North Quad
                     </div>
-                  </div>
-                  <div className="p-5 flex items-center justify-between gap-4">
-                    <div>
-                      <p className="text-xs font-semibold text-[#20A477] uppercase tracking-wider">Bicycles & Transport</p>
-                      <h3 className="font-display font-bold text-lg text-[#17221D] mt-0.5">
-                        Trek FX 2 Hybrid Campus Bike
-                      </h3>
-                      <div className="flex items-center gap-2 mt-1.5 text-xs text-[#78847D]">
-                        <span className="font-medium text-[#17221D] inline-flex items-center gap-1">
-                          Rohan K. <BadgeCheck className="w-3.5 h-3.5 text-[#20A477]" />
-                        </span>
-                        <span>•</span>
-                        <span>South Commons Rack</span>
+                    <div className="absolute bottom-3.5 left-4 right-4 flex items-end justify-between text-white">
+                      <div>
+                        <p className="text-[11px] font-semibold text-[#C8EF87] uppercase tracking-wider">Bicycles & Transport</p>
+                        <p className="font-display font-bold text-lg leading-snug">Trek FX 2 Hybrid Campus Bike</p>
                       </div>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <p className="font-display font-extrabold text-2xl text-[#145C45]">$165</p>
-                      <span className="inline-block mt-1 rounded-full bg-[#C8EF87]/55 text-[#145C45] text-[11px] font-semibold px-2.5 py-0.5">
-                        Good condition
+                      <span className="font-display font-extrabold text-2xl bg-[#145C45]/85 backdrop-blur-md px-3.5 py-1 rounded-2xl border border-white/20">
+                        $165
                       </span>
                     </div>
+                  </div>
+                  <div className="px-5 py-3.5 flex items-center justify-between gap-3 bg-white/90">
+                    <div className="flex items-center gap-2.5 text-xs">
+                      <img
+                        src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=faces"
+                        alt="Rohan K."
+                        className="w-7 h-7 rounded-full object-cover"
+                      />
+                      <span className="font-semibold text-[#17221D] inline-flex items-center gap-1">
+                        Rohan K. <BadgeCheck className="w-3.5 h-3.5 text-[#20A477]" />
+                      </span>
+                      <span className="text-[#78847D] hidden sm:inline">• South Commons Rack</span>
+                    </div>
+                    <Link
+                      to="/marketplace"
+                      className="text-xs font-semibold text-[#145C45] inline-flex items-center gap-1 hover:underline"
+                    >
+                      View <ArrowUpRight className="w-3.5 h-3.5" />
+                    </Link>
                   </div>
                 </div>
 
@@ -237,12 +261,12 @@ export default function LandingPage() {
                 <motion.div
                   animate={{ y: [0, -6, 0] }}
                   transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-                  className="hidden sm:flex items-center gap-3 absolute -top-6 -right-6 bg-white rounded-2xl border border-[#E6ECE7] shadow-[0_18px_40px_-14px_rgba(20,92,69,0.22)] p-3 pr-4"
+                  className="hidden sm:flex items-center gap-3 absolute -top-6 -right-6 cc-card rounded-2xl p-2.5 pr-4 shadow-[0_20px_44px_-14px_rgba(20,92,69,0.24)]"
                 >
                   <img
                     src="https://images.unsplash.com/photo-1587145820266-a5951ee6f620?w=120&h=120&fit=crop"
                     alt="TI-84 calculator"
-                    className="w-12 h-12 rounded-xl object-cover"
+                    className="w-11 h-11 rounded-xl object-cover"
                   />
                   <div>
                     <p className="text-xs font-bold text-[#17221D]">TI-84 Plus CE</p>
@@ -253,8 +277,8 @@ export default function LandingPage() {
                 {/* Floating card bottom-left */}
                 <motion.div
                   animate={{ y: [0, 6, 0] }}
-                  transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
-                  className="hidden sm:flex items-center gap-3 absolute -bottom-7 -left-7 bg-[#145C45] text-white rounded-2xl shadow-[0_20px_44px_-12px_rgba(20,92,69,0.45)] p-3.5 pr-5"
+                  transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
+                  className="hidden sm:flex items-center gap-3 absolute -bottom-7 -left-7 cc-gloss-forest text-white rounded-2xl p-3.5 pr-5"
                 >
                   <div className="w-10 h-10 rounded-xl bg-[#C8EF87] text-[#145C45] flex items-center justify-center shrink-0">
                     <Recycle className="w-5 h-5" />
@@ -271,36 +295,28 @@ export default function LandingPage() {
       </section>
 
       {/* STATS BAR */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-10">
-        <div className="bg-white rounded-3xl border border-[#E6ECE7] shadow-[0_12px_36px_-14px_rgba(20,92,69,0.12)] px-6 py-8 sm:px-10">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
-            <div>
-              <p className="font-display font-extrabold text-3xl sm:text-4xl text-[#145C45]">
-                <AnimatedCounter value={stats?.studentsJoined ?? 0} />
-              </p>
-              <p className="text-sm font-medium text-[#78847D] mt-1">Students joined</p>
-            </div>
-            <div>
-              <p className="font-display font-extrabold text-3xl sm:text-4xl text-[#145C45]">
-                <AnimatedCounter value={stats?.activeListings ?? 0} />
-              </p>
-              <p className="text-sm font-medium text-[#78847D] mt-1">Items listed</p>
-            </div>
-            <div>
-              <p className="font-display font-extrabold text-3xl sm:text-4xl text-[#145C45]">
-                <AnimatedCounter value={stats?.itemsExchanged ?? 0} />
-              </p>
-              <p className="text-sm font-medium text-[#78847D] mt-1">Completed exchanges</p>
-            </div>
-            <div>
-              <p className="font-display font-extrabold text-3xl sm:text-4xl text-[#145C45]">
-                <AnimatedCounter value={stats?.moneySaved ?? 0} prefix="$" />
-              </p>
-              <p className="text-sm font-medium text-[#78847D] mt-1">Exchanged value</p>
-            </div>
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-4 relative z-10">
+        <div className="cc-card rounded-3xl px-6 py-7 sm:px-10">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 lg:divide-x lg:divide-[#E6ECE7]">
+            {[
+              { icon: Users, value: stats?.studentsJoined ?? 0, label: 'Students joined', prefix: '' },
+              { icon: Compass, value: stats?.activeListings ?? 0, label: 'Items listed', prefix: '' },
+              { icon: RefreshCw, value: stats?.itemsExchanged ?? 0, label: 'Completed exchanges', prefix: '' },
+              { icon: Wallet, value: stats?.moneySaved ?? 0, label: 'Exchanged value', prefix: '$' },
+            ].map((s, idx) => (
+              <div key={s.label} className={idx === 0 ? 'lg:pr-8' : 'lg:px-8'}>
+                <div className="flex items-center gap-2 text-[#20A477] mb-2">
+                  <s.icon className="w-4 h-4" />
+                  <span className="text-xs font-semibold text-[#78847D]">{s.label}</span>
+                </div>
+                <p className="font-display font-extrabold text-3xl sm:text-4xl text-[#145C45] tabular-nums">
+                  <AnimatedCounter value={s.value} prefix={s.prefix} />
+                </p>
+              </div>
+            ))}
           </div>
-          <p className="text-[11px] text-[#78847D] mt-5 pt-4 border-t border-[#F1F5F2]">
-            Live counts from the connected CampusCycle database (seeded with sample demo records).
+          <p className="text-[11px] text-[#78847D] mt-5 pt-4 border-t border-[#E6ECE7]/80">
+            Live database metrics from CampusCycle (currently seeded with sample demo records).
           </p>
         </div>
       </section>
@@ -310,32 +326,32 @@ export default function LandingPage() {
         <div className="max-w-2xl mb-14">
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#20A477] mb-3">How It Works</p>
           <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-[#17221D]">
-            Circular campus living in three simple steps
+            Circular campus living in three steps
           </h2>
-          <p className="text-[#5A6760] mt-3 leading-relaxed">
-            Built around the rhythms of college semesters — list once, chat directly, and hand off right on campus.
+          <p className="text-[#4B5A53] mt-3 leading-relaxed">
+            Built around the rhythm of college semesters — discover what you need, chat directly, and exchange right on campus.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="relative grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
             {
               step: '01',
               icon: Compass,
               title: 'Discover',
-              desc: 'Find textbooks, electronics, bikes, and lab equipment available around your campus filtered by exchange type.',
+              desc: 'Browse textbooks, calculators, bikes, and lab gear available around your campus filtered by exchange mode.',
             },
             {
               step: '02',
               icon: MessageSquare,
               title: 'Connect',
-              desc: 'Chat directly in real time with verified students, ask questions, share photos, and agree on a meetup spot.',
+              desc: 'Chat in real time with verified students, ask questions, share photos, and pick a convenient campus meetup point.',
             },
             {
               step: '03',
               icon: RefreshCw,
               title: 'Exchange',
-              desc: 'Meet safely on campus, confirm the handover in your dashboard, leave a review, and give essentials a second life.',
+              desc: 'Meet safely, confirm the handover together inside your dashboard, leave a review, and extend every item’s lifecycle.',
             },
           ].map((item, idx) => (
             <motion.div
@@ -345,22 +361,22 @@ export default function LandingPage() {
               whileInView="show"
               viewport={{ once: true, margin: '-60px' }}
               custom={idx}
-              className="cc-card rounded-3xl p-7 relative overflow-hidden group"
+              className="cc-card cc-card-hover rounded-3xl p-7 relative overflow-hidden group"
             >
               <div className="flex items-center justify-between mb-8">
-                <div className="w-12 h-12 rounded-2xl bg-[#145C45]/8 text-[#145C45] group-hover:bg-[#145C45] group-hover:text-[#C8EF87] flex items-center justify-center transition-colors">
-                  <item.icon className="w-6 h-6" />
+                <div className="w-12 h-12 rounded-2xl bg-[#E8F6F0] text-[#145C45] group-hover:bg-[#145C45] group-hover:text-[#C8EF87] flex items-center justify-center transition-colors duration-200">
+                  <item.icon className="w-5 h-5" />
                 </div>
-                <span className="font-display font-extrabold text-3xl text-[#E6ECE7]">{item.step}</span>
+                <span className="font-display font-extrabold text-3xl text-[#DCE5DE] tabular-nums">{item.step}</span>
               </div>
               <h3 className="font-display font-bold text-xl text-[#17221D] mb-2">{item.title}</h3>
-              <p className="text-sm text-[#5A6760] leading-relaxed">{item.desc}</p>
+              <p className="text-sm text-[#4B5A53] leading-relaxed">{item.desc}</p>
             </motion.div>
           ))}
         </div>
       </section>
 
-      {/* FEATURED CATEGORIES */}
+      {/* EDITORIAL BENTO CATEGORIES */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
@@ -373,26 +389,80 @@ export default function LandingPage() {
             to="/marketplace"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#145C45] hover:gap-2.5 transition-all"
           >
-            View all items <ArrowRight className="w-4 h-4" />
+            View all listings <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {CATEGORY_CARDS.map((cat) => (
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+          {/* Editorial Photo Card 1 */}
+          <Link
+            to="/marketplace?category=Books+%26+Notes"
+            className="md:col-span-6 group relative rounded-3xl overflow-hidden min-h-[220px] flex items-end p-6 shadow-[0_14px_34px_-16px_rgba(20,92,69,0.2)]"
+          >
+            <img
+              src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=1000&h=560&fit=crop"
+              alt="Books & Notes"
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0B2E23]/88 via-[#0B2E23]/30 to-transparent" />
+            <div className="relative flex items-end justify-between w-full text-white">
+              <div>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#C8EF87] mb-1">
+                  <BookOpen className="w-3.5 h-3.5" /> Most popular
+                </span>
+                <h3 className="font-display font-extrabold text-2xl">Books & Notes</h3>
+                <p className="text-xs text-white/80 mt-0.5">Textbooks, exam prep guides & annotated summaries</p>
+              </div>
+              <span className="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center group-hover:bg-[#C8EF87] group-hover:text-[#145C45] transition-colors shrink-0">
+                <ArrowUpRight className="w-4 h-4" />
+              </span>
+            </div>
+          </Link>
+
+          {/* Editorial Photo Card 2 */}
+          <Link
+            to="/marketplace?category=Bicycles+%26+Transport"
+            className="md:col-span-6 group relative rounded-3xl overflow-hidden min-h-[220px] flex items-end p-6 shadow-[0_14px_34px_-16px_rgba(20,92,69,0.2)]"
+          >
+            <img
+              src="https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?w=1000&h=560&fit=crop"
+              alt="Bicycles & Transport"
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0B2E23]/88 via-[#0B2E23]/30 to-transparent" />
+            <div className="relative flex items-end justify-between w-full text-white">
+              <div>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#C8EF87] mb-1">
+                  <Bike className="w-3.5 h-3.5" /> Campus commute
+                </span>
+                <h3 className="font-display font-extrabold text-2xl">Bicycles & Transport</h3>
+                <p className="text-xs text-white/80 mt-0.5">Cruisers, helmets, U-locks & daily commuters</p>
+              </div>
+              <span className="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center group-hover:bg-[#C8EF87] group-hover:text-[#145C45] transition-colors shrink-0">
+                <ArrowUpRight className="w-4 h-4" />
+              </span>
+            </div>
+          </Link>
+
+          {/* 6 Compact Personality Cards */}
+          {COMPACT_CATEGORIES.map((cat) => (
             <Link
               key={cat.name}
               to={`/marketplace?category=${encodeURIComponent(cat.name)}`}
-              className="cc-card cc-card-hover rounded-2xl p-5 flex flex-col gap-3 group"
+              className="md:col-span-4 cc-card cc-card-hover rounded-2xl p-5 flex items-center justify-between gap-4 group"
             >
-              <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${cat.tint}`}>
-                <cat.icon className="w-5 h-5" />
+              <div className="flex items-center gap-4 min-w-0">
+                <div className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 ${cat.tint}`}>
+                  <cat.icon className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-display font-bold text-[15px] text-[#17221D] group-hover:text-[#145C45] transition-colors truncate">
+                    {cat.name}
+                  </h3>
+                  <p className="text-xs text-[#78847D] truncate">{cat.desc}</p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-display font-bold text-sm sm:text-base text-[#17221D] group-hover:text-[#145C45] transition-colors">
-                  {cat.name}
-                </h3>
-                <p className="text-xs text-[#78847D] mt-0.5">{cat.desc}</p>
-              </div>
+              <ArrowUpRight className="w-4 h-4 text-[#99A8A0] group-hover:text-[#145C45] shrink-0 transition-colors" />
             </Link>
           ))}
         </div>
@@ -435,10 +505,10 @@ export default function LandingPage() {
 
       {/* SUSTAINABILITY SECTION */}
       <section id="about" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
-        <div className="relative rounded-[32px] bg-[#145C45] text-white overflow-hidden px-7 py-14 sm:px-14 sm:py-16">
+        <div className="relative rounded-[32px] cc-gloss-forest text-white overflow-hidden px-7 py-14 sm:px-14 sm:py-16">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-24 w-96 h-96 rounded-full bg-[#C8EF87]/20 blur-[90px]"
+            className="pointer-events-none absolute -right-24 -top-24 w-96 h-96 rounded-full bg-[#C8EF87]/22 blur-[95px]"
           />
           <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-7 space-y-5">
@@ -451,8 +521,7 @@ export default function LandingPage() {
               </h2>
               <p className="text-white/80 text-base leading-relaxed max-w-xl">
                 Every textbook passed down, every calculator rented for finals week, and every bicycle
-                kept riding across campus prevents avoidable manufacturing waste and keeps student
-                budgets lighter.
+                kept riding across campus keeps good resources circulating instead of sitting unused in storage.
               </p>
               <div className="flex flex-wrap gap-3 pt-2">
                 <Link
@@ -474,18 +543,18 @@ export default function LandingPage() {
             <div className="lg:col-span-5 grid grid-cols-2 gap-4">
               {[
                 { icon: Recycle, label: 'Reuse First', value: '6 Modes', sub: 'Buy, sell, rent, borrow, lend, donate' },
-                { icon: TrendingUp, label: 'Items Reused', value: `${stats?.itemsReused ?? 0}+`, sub: 'Currently tracked in DB' },
+                { icon: TrendingUp, label: 'Items Reused', value: `${stats?.itemsReused ?? 0}`, sub: 'Tracked in database' },
                 { icon: BadgeCheck, label: 'Campus Only', value: 'Verified', sub: 'Institutional email review' },
-                { icon: Leaf, label: 'Zero Clutter', value: 'Local', sub: 'Walkable pickup points' },
+                { icon: Leaf, label: 'Walkable', value: 'Local', sub: 'Zero shipping emissions' },
               ].map((stat, i) => (
                 <div
                   key={i}
-                  className="rounded-2xl bg-white/8 border border-white/12 p-5 backdrop-blur-sm"
+                  className="rounded-2xl bg-white/8 border border-white/14 p-5 backdrop-blur-sm hover:bg-white/12 transition-colors"
                 >
                   <stat.icon className="w-5 h-5 text-[#C8EF87] mb-3" />
-                  <p className="font-display font-extrabold text-2xl">{stat.value}</p>
-                  <p className="text-xs font-semibold text-white/90 mt-0.5">{stat.label}</p>
-                  <p className="text-[11px] text-white/60 mt-1 leading-snug">{stat.sub}</p>
+                  <p className="font-display font-extrabold text-2xl tabular-nums">{stat.value}</p>
+                  <p className="text-xs font-semibold text-white/95 mt-0.5">{stat.label}</p>
+                  <p className="text-[11px] text-white/65 mt-1 leading-snug">{stat.sub}</p>
                 </div>
               ))}
             </div>
@@ -502,8 +571,8 @@ export default function LandingPage() {
               Loved by students across campus
             </h2>
           </div>
-          <span className="text-xs font-medium text-[#78847D] bg-white border border-[#E6ECE7] px-3 py-1 rounded-full self-start sm:self-auto">
-            Demo sample testimonials
+          <span className="text-xs font-medium text-[#78847D] bg-white/90 border border-[#E6ECE7] px-3 py-1 rounded-full self-start sm:self-auto">
+            Sample demo testimonials
           </span>
         </div>
 
@@ -516,23 +585,24 @@ export default function LandingPage() {
               whileInView="show"
               viewport={{ once: true, margin: '-40px' }}
               custom={i}
-              className="cc-card rounded-3xl p-6 flex flex-col justify-between gap-5"
+              className="cc-card cc-card-hover rounded-3xl p-6 flex flex-col justify-between gap-5"
             >
               <div className="space-y-4">
-                <div className="flex items-center gap-1 text-amber-400">
-                  {Array.from({ length: 5 }).map((_, s) => (
-                    <Star key={s} className="w-4 h-4 fill-current" />
-                  ))}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-0.5 text-amber-400">
+                    {Array.from({ length: 5 }).map((_, s) => (
+                      <Star key={s} className="w-4 h-4 fill-current" />
+                    ))}
+                  </div>
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#78847D]">{t.tag}</span>
                 </div>
                 <p className="text-sm text-[#17221D] leading-relaxed">“{t.quote}”</p>
               </div>
-              <div className="flex items-center justify-between pt-4 border-t border-[#E6ECE7]">
-                <div className="flex items-center gap-3">
-                  <img src={t.avatar} alt={t.name} className="w-10 h-10 rounded-full object-cover" />
-                  <div>
-                    <p className="text-sm font-bold text-[#17221D]">{t.name}</p>
-                    <p className="text-xs text-[#78847D]">{t.dept}</p>
-                  </div>
+              <div className="flex items-center gap-3 pt-4 border-t border-[#E6ECE7]">
+                <img src={t.avatar} alt={t.name} className="w-10 h-10 rounded-full object-cover ring-2 ring-white" />
+                <div>
+                  <p className="text-sm font-bold text-[#17221D]">{t.name}</p>
+                  <p className="text-xs text-[#78847D]">{t.dept}</p>
                 </div>
               </div>
             </motion.div>

@@ -165,10 +165,13 @@ export default function MessagesPage() {
                   <button
                     key={c._id}
                     onClick={() => setActiveId(c._id)}
-                    className={`w-full text-left p-4 flex items-start gap-3 hover:bg-[#F8FAF7] transition-colors ${
-                      activeId === c._id ? 'bg-[#145C45]/6' : ''
+                    className={`relative w-full text-left p-4 flex items-start gap-3 hover:bg-[#F8FAF7] transition-colors ${
+                      activeId === c._id ? 'bg-[#E8F6F0]/65' : ''
                     }`}
                   >
+                    {activeId === c._id && (
+                      <span className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-[#145C45]" />
+                    )}
                     <Avatar user={other} size="md" online={isOnline} />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2">

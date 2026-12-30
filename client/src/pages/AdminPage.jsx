@@ -16,6 +16,7 @@ export default function AdminPage() {
   const [reports, setReports] = useState([]);
   const [categories, setCategories] = useState([]);
   const [newCat, setNewCat] = useState('');
+  const [userSearch, setUserSearch] = useState('');
 
   const loadData = async () => {
     try {
@@ -185,7 +186,19 @@ export default function AdminPage() {
       )}
 
       {tab === 'users' && (
-        <div className="cc-card rounded-3xl overflow-hidden">
+        <div className="cc-surface rounded-3xl overflow-hidden">
+          <div className="p-4 border-b border-[#E6ECE7] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p className="font-display font-bold text-sm text-[#17221D]">
+              All Users ({users.length})
+            </p>
+            <input
+              type="text"
+              value={userSearch}
+              onChange={(e) => setUserSearch(e.target.value)}
+              placeholder="Search by name, email, or department..."
+              className="cc-input sm:max-w-xs py-2"
+            />
+          </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
               <thead className="bg-[#F8FAF7] text-xs uppercase text-[#78847D] border-b border-[#E6ECE7]">
@@ -197,7 +210,13 @@ export default function AdminPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F1F5F2]">
-                {users.map((u) => (
+                {users
+                  .filter((u) => {
+                    if (!userSearch.trim()) return true;
+                    const q = userSearch.toLowerCase();
+                    return `${u.fullName} ${u.email} ${u.department}`.toLowerCase().includes(q);
+                  })
+                  .map((u) => (
                   <tr key={u._id}>
                     <td className="px-5 py-3.5">
                       <p className="font-semibold text-[#17221D]">{u.fullName}</p>

@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Bell,
@@ -19,9 +19,18 @@ import { timeAgo } from '../../lib/constants';
 import Logo from '../ui/Logo';
 import Avatar from '../ui/Avatar';
 
+const NAV_ITEMS = [
+  { label: 'Home', to: '/', end: true },
+  { label: 'Explore', to: '/explore', matchPaths: ['/explore', '/marketplace'] },
+  { label: 'How It Works', to: '/how-it-works' },
+  { label: 'Community', to: '/community' },
+  { label: 'About', to: '/about' },
+];
+
 export default function Navbar() {
   const { user, logout, wishlistIds } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -33,7 +42,7 @@ export default function Navbar() {
   const notifRef = useRef(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => setScrolled(window.scrollY > 14);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -68,53 +77,56 @@ export default function Navbar() {
     }
   };
 
-  const navLinkClass = ({ isActive }) =>
-    `text-sm font-medium transition-colors px-1 py-1 ${
-      isActive ? 'text-[#145C45] font-semibold' : 'text-[#5A6760] hover:text-[#17221D]'
-    }`;
-
   return (
-    <header
-      className={`sticky top-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? 'bg-[#F8FAF7]/88 backdrop-blur-md border-b border-[#E6ECE7] shadow-[0_4px_20px_-10px_rgba(20,92,69,0.08)]'
-          : 'bg-[#F8FAF7]/70 backdrop-blur-sm border-b border-transparent'
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-50 px-3 sm:px-6 pt-2.5 pb-1 pointer-events-none">
+      <div
+        className={`pointer-events-auto max-w-7xl mx-auto px-4 sm:px-5 h-14 sm:h-[60px] flex items-center justify-between gap-4 rounded-2xl transition-all duration-300 ${
+          scrolled
+            ? 'bg-white/78 backdrop-blur-xl backdrop-saturate-150 border border-white/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_14px_34px_-16px_rgba(20,92,69,0.22)]'
+            : 'bg-white/60 backdrop-blur-lg border border-white/70 shadow-[0_6px_22px_-12px_rgba(20,92,69,0.12)]'
+        }`}
+      >
         {/* Brand */}
         <Link to="/" className="shrink-0" aria-label="CampusCycle Home">
-          <Logo size={32} />
+          <Logo size={30} />
         </Link>
 
-        {/* Desktop Nav */}
-        <nav className="hidden lg:flex items-center gap-7">
-          <NavLink to="/" end className={navLinkClass}>
-            Home
-          </NavLink>
-          <NavLink to="/marketplace" className={navLinkClass}>
-            Explore
-          </NavLink>
-          <a href="/#how-it-works" className="text-sm font-medium text-[#5A6760] hover:text-[#17221D] transition-colors">
-            How It Works
-          </a>
-          <a href="/#community" className="text-sm font-medium text-[#5A6760] hover:text-[#17221D] transition-colors">
-            Community
-          </a>
-          <a href="/#about" className="text-sm font-medium text-[#5A6760] hover:text-[#17221D] transition-colors">
-            About
-          </a>
+        {/* Desktop Nav with sliding active pill */}
+        <nav className="hidden lg:flex items-center gap-1 bg-[#F2F6F3]/75 p-1 rounded-full border border-[#E6ECE7]/80">
+          {NAV_ITEMS.map((item) => {
+            const active = item.end
+              ? location.pathname === item.to
+              : item.matchPaths
+              ? item.matchPaths.some((p) => location.pathname.startsWith(p))
+              : location.pathname.startsWith(item.to);
+            return (
+              <NavLink
+                key={item.label}
+                to={item.to}
+                end={item.end}
+                className={`relative px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition-colors ${
+                  active ? 'text-[#145C45]' : 'text-[#54635C] hover:text-[#17221D]'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="cc-nav-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-white shadow-[0_2px_8px_-2px_rgba(20,92,69,0.14)] -z-0"
+                  />
+                )}
+                <span className="relative z-10">{item.label}</span>
+              </NavLink>
+            );
+          })}
         </nav>
 
         {/* Right Actions */}
-        <div className="hidden md:flex items-center gap-2.5">
+        <div className="hidden md:flex items-center gap-2">
           {user ? (
             <>
-              <Link
-                to="/create-listing"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#145C45] hover:bg-[#0F4735] text-white text-sm font-semibold px-4 py-2 transition-all shadow-[0_6px_16px_-6px_rgba(20,92,69,0.5)] hover:shadow-[0_10px_22px_-6px_rgba(20,92,69,0.55)]"
-              >
-                <Plus className="w-4 h-4" />
+              <Link to="/create-listing" className="cc-btn-primary text-[13px] px-4 py-2">
+                <Plus className="w-3.5 h-3.5" />
                 List Item
               </Link>
 
@@ -123,9 +135,9 @@ export default function Navbar() {
                 className="relative w-9 h-9 rounded-full hover:bg-white border border-transparent hover:border-[#E6ECE7] flex items-center justify-center text-[#17221D] transition-all"
                 aria-label="Wishlist"
               >
-                <Heart className="w-[18px] h-[18px]" />
+                <Heart className="w-[17px] h-[17px]" />
                 {wishlistIds.size > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#20A477] text-white text-[10px] font-bold flex items-center justify-center">
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#20A477] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
                     {wishlistIds.size}
                   </span>
                 )}
@@ -136,7 +148,7 @@ export default function Navbar() {
                 className="w-9 h-9 rounded-full hover:bg-white border border-transparent hover:border-[#E6ECE7] flex items-center justify-center text-[#17221D] transition-all"
                 aria-label="Messages"
               >
-                <MessageSquare className="w-[18px] h-[18px]" />
+                <MessageSquare className="w-[17px] h-[17px]" />
               </Link>
 
               {/* Notifications */}
@@ -146,9 +158,9 @@ export default function Navbar() {
                   className="relative w-9 h-9 rounded-full hover:bg-white border border-transparent hover:border-[#E6ECE7] flex items-center justify-center text-[#17221D] transition-all"
                   aria-label="Notifications"
                 >
-                  <Bell className="w-[18px] h-[18px]" />
+                  <Bell className="w-[17px] h-[17px]" />
                   {unreadCount > 0 && (
-                    <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-[#F8FAF7]" />
+                    <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white" />
                   )}
                 </button>
                 <AnimatePresence>
@@ -158,7 +170,7 @@ export default function Navbar() {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 6, scale: 0.97 }}
                       transition={{ duration: 0.16 }}
-                      className="absolute right-0 mt-2 w-80 bg-white rounded-2xl border border-[#E6ECE7] shadow-[0_20px_50px_-15px_rgba(20,92,69,0.2)] overflow-hidden"
+                      className="absolute right-0 mt-3 w-80 bg-white/95 backdrop-blur-xl rounded-2xl border border-[#E6ECE7] shadow-[0_24px_56px_-16px_rgba(20,92,69,0.22)] overflow-hidden"
                     >
                       <div className="flex items-center justify-between px-4 py-3 border-b border-[#E6ECE7]">
                         <span className="font-display font-bold text-sm text-[#17221D]">Notifications</span>
@@ -183,7 +195,7 @@ export default function Navbar() {
                                 if (n.link) navigate(n.link);
                               }}
                               className={`w-full text-left px-4 py-3 hover:bg-[#F8FAF7] transition-colors ${
-                                !n.isRead ? 'bg-[#C8EF87]/15' : ''
+                                !n.isRead ? 'bg-[#C8EF87]/18' : ''
                               }`}
                             >
                               <div className="flex items-center justify-between gap-2">
@@ -204,7 +216,8 @@ export default function Navbar() {
               <div className="relative" ref={menuRef}>
                 <button
                   onClick={() => setMenuOpen((o) => !o)}
-                  className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-white border border-transparent hover:border-[#E6ECE7] transition-all"
+                  className="flex items-center gap-2 p-0.5 rounded-full hover:ring-2 hover:ring-[#145C45]/15 transition-all"
+                  aria-label="Open account menu"
                 >
                   <Avatar user={user} size="sm" />
                 </button>
@@ -215,7 +228,7 @@ export default function Navbar() {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 6, scale: 0.97 }}
                       transition={{ duration: 0.16 }}
-                      className="absolute right-0 mt-2 w-60 bg-white rounded-2xl border border-[#E6ECE7] shadow-[0_20px_50px_-15px_rgba(20,92,69,0.2)] py-2 overflow-hidden"
+                      className="absolute right-0 mt-3 w-60 bg-white/95 backdrop-blur-xl rounded-2xl border border-[#E6ECE7] shadow-[0_24px_56px_-16px_rgba(20,92,69,0.22)] py-2 overflow-hidden"
                     >
                       <div className="px-4 py-2.5 border-b border-[#E6ECE7]">
                         <p className="font-semibold text-sm text-[#17221D] truncate">{user.fullName}</p>
@@ -241,7 +254,7 @@ export default function Navbar() {
                         <Link
                           to="/admin"
                           onClick={() => setMenuOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-[#145C45] hover:bg-[#C8EF87]/20"
+                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-[#145C45] hover:bg-[#C8EF87]/20"
                         >
                           <ShieldCheck className="w-4 h-4" />
                           Admin Console
@@ -268,14 +281,11 @@ export default function Navbar() {
             <>
               <Link
                 to="/login"
-                className="text-sm font-semibold text-[#17221D] hover:text-[#145C45] px-4 py-2 rounded-full transition-colors"
+                className="text-[13px] font-semibold text-[#17221D] hover:text-[#145C45] px-4 py-2 rounded-full hover:bg-white/80 transition-colors"
               >
                 Login
               </Link>
-              <Link
-                to="/register"
-                className="inline-flex items-center justify-center rounded-full bg-[#145C45] hover:bg-[#0F4735] text-white text-sm font-semibold px-5 py-2.5 transition-all shadow-[0_8px_20px_-8px_rgba(20,92,69,0.55)]"
-              >
+              <Link to="/register" className="cc-btn-primary text-[13px] px-5 py-2">
                 Get Started
               </Link>
             </>
@@ -285,10 +295,10 @@ export default function Navbar() {
         {/* Mobile menu button */}
         <button
           onClick={() => setMobileOpen((v) => !v)}
-          className="md:hidden w-10 h-10 rounded-xl bg-white border border-[#E6ECE7] flex items-center justify-center text-[#17221D]"
+          className="md:hidden w-9 h-9 rounded-xl bg-white/90 border border-[#E6ECE7] flex items-center justify-center text-[#17221D]"
           aria-label="Toggle menu"
         >
-          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          {mobileOpen ? <X className="w-4.5 h-4.5" /> : <Menu className="w-4.5 h-4.5" />}
         </button>
       </div>
 
@@ -296,17 +306,27 @@ export default function Navbar() {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden overflow-hidden bg-white border-b border-[#E6ECE7]"
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: 0.18 }}
+            className="pointer-events-auto md:hidden mt-2 max-w-7xl mx-auto rounded-2xl overflow-hidden bg-white/95 backdrop-blur-xl border border-[#E6ECE7] shadow-[0_20px_48px_-16px_rgba(20,92,69,0.22)]"
           >
             <div className="px-4 py-4 space-y-1">
               <Link to="/" onClick={() => setMobileOpen(false)} className="block px-3 py-2.5 rounded-xl text-sm font-medium text-[#17221D] hover:bg-[#F8FAF7]">
                 Home
               </Link>
-              <Link to="/marketplace" onClick={() => setMobileOpen(false)} className="block px-3 py-2.5 rounded-xl text-sm font-medium text-[#17221D] hover:bg-[#F8FAF7]">
-                Explore Marketplace
+              <Link to="/explore" onClick={() => setMobileOpen(false)} className="block px-3 py-2.5 rounded-xl text-sm font-medium text-[#17221D] hover:bg-[#F8FAF7]">
+                Explore
+              </Link>
+              <Link to="/how-it-works" onClick={() => setMobileOpen(false)} className="block px-3 py-2.5 rounded-xl text-sm font-medium text-[#17221D] hover:bg-[#F8FAF7]">
+                How It Works
+              </Link>
+              <Link to="/community" onClick={() => setMobileOpen(false)} className="block px-3 py-2.5 rounded-xl text-sm font-medium text-[#17221D] hover:bg-[#F8FAF7]">
+                Community
+              </Link>
+              <Link to="/about" onClick={() => setMobileOpen(false)} className="block px-3 py-2.5 rounded-xl text-sm font-medium text-[#17221D] hover:bg-[#F8FAF7]">
+                About
               </Link>
               <Link to="/wishlist" onClick={() => setMobileOpen(false)} className="block px-3 py-2.5 rounded-xl text-sm font-medium text-[#17221D] hover:bg-[#F8FAF7]">
                 Wishlist
@@ -340,10 +360,10 @@ export default function Navbar() {
                 </>
               ) : (
                 <div className="pt-3 flex gap-2">
-                  <Link to="/login" onClick={() => setMobileOpen(false)} className="flex-1 text-center py-2.5 rounded-full border border-[#E6ECE7] text-sm font-semibold text-[#17221D]">
+                  <Link to="/login" onClick={() => setMobileOpen(false)} className="flex-1 text-center py-2.5 cc-btn-secondary text-sm">
                     Login
                   </Link>
-                  <Link to="/register" onClick={() => setMobileOpen(false)} className="flex-1 text-center py-2.5 rounded-full bg-[#145C45] text-sm font-semibold text-white">
+                  <Link to="/register" onClick={() => setMobileOpen(false)} className="flex-1 text-center py-2.5 cc-btn-primary text-sm">
                     Get Started
                   </Link>
                 </div>

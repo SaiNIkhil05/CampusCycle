@@ -212,7 +212,8 @@ export default function ListingDetailPage() {
         </div>
 
         {/* Details & Actions */}
-        <div className="lg:col-span-5 space-y-6">
+        <div className="lg:col-span-5">
+          <div className="lg:sticky lg:top-24 space-y-5 cc-card rounded-3xl p-6 sm:p-7">
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-3">
               <span className="text-xs font-bold uppercase tracking-wider text-[#20A477]">{listing.category}</span>
@@ -331,6 +332,7 @@ export default function ListingDetailPage() {
               Report this listing
             </button>
           )}
+          </div>
         </div>
       </div>
 

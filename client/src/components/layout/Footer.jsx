@@ -4,7 +4,7 @@ import Logo from '../ui/Logo';
 
 export default function Footer() {
   return (
-    <footer className="bg-[#112A22] text-white/80 mt-20">
+    <footer id="footer" className="bg-gradient-to-b from-[#123328] to-[#0B231B] text-white/80 mt-20 border-t border-white/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-white/10">
           <div className="lg:col-span-2 space-y-4">
@@ -30,9 +30,9 @@ export default function Footer() {
           <div>
             <h4 className="font-display font-bold text-sm text-white mb-4">Explore</h4>
             <ul className="space-y-2.5 text-sm text-white/65">
-              <li><Link to="/marketplace" className="hover:text-[#C8EF87] transition-colors">Marketplace</Link></li>
-              <li><Link to="/marketplace?exchangeType=rent" className="hover:text-[#C8EF87] transition-colors">Rentals</Link></li>
-              <li><Link to="/marketplace?exchangeType=donate" className="hover:text-[#C8EF87] transition-colors">Free Donations</Link></li>
+              <li><Link to="/explore" className="hover:text-[#C8EF87] transition-colors">Explore Marketplace</Link></li>
+              <li><Link to="/explore?exchangeType=rent" className="hover:text-[#C8EF87] transition-colors">Rentals</Link></li>
+              <li><Link to="/explore?exchangeType=donate" className="hover:text-[#C8EF87] transition-colors">Free Donations</Link></li>
               <li><Link to="/create-listing" className="hover:text-[#C8EF87] transition-colors">List an Item</Link></li>
             </ul>
           </div>
@@ -40,9 +40,9 @@ export default function Footer() {
           <div>
             <h4 className="font-display font-bold text-sm text-white mb-4">Community</h4>
             <ul className="space-y-2.5 text-sm text-white/65">
-              <li><a href="/#how-it-works" className="hover:text-[#C8EF87] transition-colors">How It Works</a></li>
-              <li><Link to="/community-guidelines" className="hover:text-[#C8EF87] transition-colors">Community Guidelines</Link></li>
-              <li><Link to="/dashboard/settings" className="hover:text-[#C8EF87] transition-colors">Student Verification</Link></li>
+              <li><Link to="/how-it-works" className="hover:text-[#C8EF87] transition-colors">How It Works</Link></li>
+              <li><Link to="/community" className="hover:text-[#C8EF87] transition-colors">Community Hub</Link></li>
+              <li><Link to="/about" className="hover:text-[#C8EF87] transition-colors">About CampusCycle</Link></li>
               <li><Link to="/dashboard" className="hover:text-[#C8EF87] transition-colors">Student Dashboard</Link></li>
             </ul>
           </div>

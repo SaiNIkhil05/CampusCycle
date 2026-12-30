@@ -31,16 +31,35 @@ export default function CreateListingPage() {
   });
   const [files, setFiles] = useState([]);
   const [previews, setPreviews] = useState([]);
+  const [dragActive, setDragActive] = useState(false);
 
   const update = (key, value) => setForm((f) => ({ ...f, [key]: value }));
 
-  const handleFiles = (e) => {
-    const selected = Array.from(e.target.files || []);
+  const addFileList = (selected = []) => {
     const valid = selected.filter((f) => f.type.startsWith('image/') && f.size <= 5 * 1024 * 1024);
     if (valid.length < selected.length) {
       toast.error('Only image files under 5MB are accepted.');
     }
     const nextFiles = [...files, ...valid].slice(0, 6);
+    setFiles(nextFiles);
+    setPreviews(nextFiles.map((f) => URL.createObjectURL(f)));
+  };
+
+  const handleFiles = (e) => {
+    addFileList(Array.from(e.target.files || []));
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setDragActive(false);
+    addFileList(Array.from(e.dataTransfer?.files || []));
+  };
+
+  const moveFile = (index, direction) => {
+    const target = index + direction;
+    if (target < 0 || target >= files.length) return;
+    const nextFiles = [...files];
+    [nextFiles[index], nextFiles[target]] = [nextFiles[target], nextFiles[index]];
     setFiles(nextFiles);
     setPreviews(nextFiles.map((f) => URL.createObjectURL(f)));
   };
@@ -222,18 +241,54 @@ export default function CreateListingPage() {
 
             {step === 2 && (
               <div className="space-y-4">
-                <label className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#C7D4CB] bg-[#F8FAF7] hover:bg-[#F1F5F2] hover:border-[#145C45] p-10 cursor-pointer transition-colors text-center">
+                <label
+                  onDragOver={(e) => { e.preventDefault(); setDragActive(true); }}
+                  onDragLeave={() => setDragActive(false)}
+                  onDrop={handleDrop}
+                  className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-10 cursor-pointer transition-all text-center ${
+                    dragActive
+                      ? 'border-[#145C45] bg-[#E8F6F0]/70 scale-[1.01]'
+                      : 'border-[#C7D4CB] bg-[#F8FAF7] hover:bg-[#F1F5F2] hover:border-[#145C45]'
+                  }`}
+                >
                   <ImagePlus className="w-8 h-8 text-[#145C45] mb-2" />
-                  <p className="text-sm font-semibold text-[#17221D]">Click to upload photos (up to 6)</p>
-                  <p className="text-xs text-[#78847D] mt-1">JPEG, PNG, WEBP up to 5MB each</p>
+                  <p className="text-sm font-semibold text-[#17221D]">
+                    {dragActive ? 'Drop images here!' : 'Drag & drop photos, or click to browse (up to 6)'}
+                  </p>
+                  <p className="text-xs text-[#78847D] mt-1">JPEG, PNG, WEBP up to 5MB each • First photo is the cover</p>
                   <input type="file" multiple accept="image/*" onChange={handleFiles} className="hidden" />
                 </label>
 
                 {previews.length > 0 && (
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {previews.map((src, i) => (
-                      <div key={i} className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-[#E6ECE7] group">
+                      <div key={i} className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-[#E6ECE7] group bg-[#EEF3EF]">
                         <img src={src} alt={`Upload preview ${i + 1}`} className="w-full h-full object-cover" />
+                        {i === 0 && (
+                          <span className="absolute top-2 left-2 rounded-full bg-[#145C45]/90 text-[#C8EF87] text-[10px] font-bold px-2 py-0.5 backdrop-blur-sm">
+                            Cover
+                          </span>
+                        )}
+                        <div className="absolute bottom-2 left-2 flex items-center gap-1 opacity-95">
+                          <button
+                            type="button"
+                            disabled={i === 0}
+                            onClick={() => moveFile(i, -1)}
+                            aria-label="Move image left"
+                            className="w-6 h-6 rounded-full bg-white/90 text-[#17221D] text-xs font-bold disabled:opacity-35 shadow-sm"
+                          >
+                            ←
+                          </button>
+                          <button
+                            type="button"
+                            disabled={i === previews.length - 1}
+                            onClick={() => moveFile(i, 1)}
+                            aria-label="Move image right"
+                            className="w-6 h-6 rounded-full bg-white/90 text-[#17221D] text-xs font-bold disabled:opacity-35 shadow-sm"
+                          >
+                            →
+                          </button>
+                        </div>
                         <button
                           type="button"
                           onClick={() => removeFile(i)}
