@@ -1,0 +1,13 @@
+{
+  "name": "campuscycle",
+  "version": "1.0.0",
+  "description": "CampusCycle — Your Campus. Your Community. Your Cycle. A student-only campus resource-sharing and exchange platform.",
+  "private": true,
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "seed": "npm --prefix server run seed",
+    "start": "npm --prefix server run start"
+  }
+}
