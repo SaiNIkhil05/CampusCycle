@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { AuthProvider } from './context/AuthContext';
@@ -6,6 +7,7 @@ import { SocketProvider } from './context/SocketContext';
 
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
+import MobileBottomNav from './components/layout/MobileBottomNav';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 
 import LandingPage from './pages/LandingPage';
@@ -19,15 +21,20 @@ import MessagesPage from './pages/MessagesPage';
 import WishlistPage from './pages/WishlistPage';
 import AdminPage from './pages/AdminPage';
 import LegalPage from './pages/LegalPage';
+import NotFoundPage from './pages/NotFoundPage';
 
 function LayoutShell() {
   const location = useLocation();
   const hideFooter = location.pathname.startsWith('/messages');
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [location.pathname]);
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAF7] text-[#17221D]">
       <Navbar />
-      <main className="flex-1">
+      <main className={`flex-1 ${hideFooter ? '' : 'pb-20 md:pb-0'}`}>
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
@@ -86,10 +93,11 @@ function LayoutShell() {
               </ProtectedRoute>
             }
           />
-          <Route path="*" element={<LandingPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
       {!hideFooter && <Footer />}
+      <MobileBottomNav />
     </div>
   );
 }

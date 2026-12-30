@@ -7,18 +7,20 @@ import {
   LayoutDashboard,
   MessageSquare,
   Package,
+  Pencil,
   Plus,
   RefreshCw,
   Settings,
   ShieldCheck,
   Star,
   Trash2,
+  X,
   XCircle,
 } from 'lucide-react';
 import api from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { EXCHANGE_TYPE_MAP, formatPrice, timeAgo } from '../lib/constants';
+import { CATEGORIES, CONDITIONS, EXCHANGE_TYPE_MAP, formatPrice, timeAgo } from '../lib/constants';
 import Avatar from '../components/ui/Avatar';
 import VerificationBadge from '../components/ui/VerificationBadge';
 
@@ -46,6 +48,8 @@ export default function DashboardPage() {
   const [reviewModal, setReviewModal] = useState(null);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
+  const [editListing, setEditListing] = useState(null);
+  const [editSaving, setEditSaving] = useState(false);
 
   const [profileForm, setProfileForm] = useState({
     fullName: user?.fullName || '',
@@ -97,6 +101,31 @@ export default function DashboardPage() {
       toast.success('Listing deleted');
     } catch {
       toast.error('Could not delete listing');
+    }
+  };
+
+  const saveEditListing = async (e) => {
+    e.preventDefault();
+    if (!editListing) return;
+    setEditSaving(true);
+    try {
+      const { data } = await api.patch(`/listings/${editListing._id}`, {
+        title: editListing.title,
+        description: editListing.description,
+        category: editListing.category,
+        condition: editListing.condition,
+        price: Number(editListing.price) || 0,
+        pickupLocation: editListing.pickupLocation,
+      });
+      setMyListings((prev) =>
+        prev.map((l) => (l._id === editListing._id ? { ...l, ...data.listing } : l))
+      );
+      toast.success('Listing updated!');
+      setEditListing(null);
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Could not update listing');
+    } finally {
+      setEditSaving(false);
     }
   };
 
@@ -318,6 +347,24 @@ export default function DashboardPage() {
                           <option value="exchanged">Exchanged</option>
                           <option value="unavailable">Unavailable</option>
                         </select>
+                        <button
+                          onClick={() =>
+                            setEditListing({
+                              _id: l._id,
+                              title: l.title,
+                              description: l.description,
+                              category: l.category,
+                              condition: l.condition,
+                              price: l.price ?? 0,
+                              pickupLocation: l.pickupLocation || '',
+                              exchangeType: l.exchangeType,
+                            })
+                          }
+                          aria-label="Edit listing"
+                          className="p-2 rounded-lg text-[#145C45] hover:bg-[#145C45]/10"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </button>
                         <button
                           onClick={() => deleteListing(l._id)}
                           aria-label="Delete listing"
@@ -570,6 +617,110 @@ export default function DashboardPage() {
           )}
         </div>
       </div>
+
+      {/* Edit Listing Modal */}
+      {editListing && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-[#E6ECE7] max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-display font-bold text-lg text-[#17221D]">Edit Listing</h3>
+              <button
+                onClick={() => setEditListing(null)}
+                className="p-1.5 rounded-lg hover:bg-[#F3F6F3]"
+                aria-label="Close edit modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={saveEditListing} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-[#17221D] mb-1">Title</label>
+                <input
+                  required
+                  value={editListing.title}
+                  onChange={(e) => setEditListing((p) => ({ ...p, title: e.target.value }))}
+                  className="w-full rounded-xl border border-[#DCE5DE] bg-[#F8FAF7] px-3.5 py-2.5 text-sm outline-none focus:border-[#145C45]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#17221D] mb-1">Description</label>
+                <textarea
+                  required
+                  rows={4}
+                  value={editListing.description}
+                  onChange={(e) => setEditListing((p) => ({ ...p, description: e.target.value }))}
+                  className="w-full rounded-xl border border-[#DCE5DE] bg-[#F8FAF7] px-3.5 py-2.5 text-sm outline-none focus:border-[#145C45]"
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[#17221D] mb-1">Category</label>
+                  <select
+                    value={editListing.category}
+                    onChange={(e) => setEditListing((p) => ({ ...p, category: e.target.value }))}
+                    className="w-full rounded-xl border border-[#DCE5DE] bg-[#F8FAF7] px-3.5 py-2.5 text-sm outline-none focus:border-[#145C45]"
+                  >
+                    {CATEGORIES.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#17221D] mb-1">Condition</label>
+                  <select
+                    value={editListing.condition}
+                    onChange={(e) => setEditListing((p) => ({ ...p, condition: e.target.value }))}
+                    className="w-full rounded-xl border border-[#DCE5DE] bg-[#F8FAF7] px-3.5 py-2.5 text-sm outline-none focus:border-[#145C45]"
+                  >
+                    {CONDITIONS.map((c) => (
+                      <option key={c.value} value={c.value}>{c.label}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {!['donate', 'lend', 'borrow'].includes(editListing.exchangeType) && (
+                  <div>
+                    <label className="block text-xs font-semibold text-[#17221D] mb-1">Price ($)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={editListing.price}
+                      onChange={(e) => setEditListing((p) => ({ ...p, price: e.target.value }))}
+                      className="w-full rounded-xl border border-[#DCE5DE] bg-[#F8FAF7] px-3.5 py-2.5 text-sm outline-none focus:border-[#145C45]"
+                    />
+                  </div>
+                )}
+                <div className={['donate', 'lend', 'borrow'].includes(editListing.exchangeType) ? 'sm:col-span-2' : ''}>
+                  <label className="block text-xs font-semibold text-[#17221D] mb-1">Pickup Location</label>
+                  <input
+                    required
+                    value={editListing.pickupLocation}
+                    onChange={(e) => setEditListing((p) => ({ ...p, pickupLocation: e.target.value }))}
+                    className="w-full rounded-xl border border-[#DCE5DE] bg-[#F8FAF7] px-3.5 py-2.5 text-sm outline-none focus:border-[#145C45]"
+                  />
+                </div>
+              </div>
+              <div className="flex gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditListing(null)}
+                  className="flex-1 rounded-full border border-[#DCE5DE] py-2.5 text-sm font-semibold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={editSaving}
+                  className="flex-1 rounded-full bg-[#145C45] hover:bg-[#0F4735] text-white py-2.5 text-sm font-semibold disabled:opacity-60"
+                >
+                  {editSaving ? 'Saving...' : 'Save Changes'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Review Modal */}
       {reviewModal && (
